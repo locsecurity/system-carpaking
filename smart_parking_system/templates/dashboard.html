@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #007bff; /* Xanh dương */
+            --secondary-color: #6c757d; /* Xám */
+            --success-color: #28a745; /* Xanh lá */
+            --danger-color: #dc3545; /* Đỏ */
+            --info-color: #3265e5; /* Xanh ngọc */
+            --light-bg: #f8f9fa; /* Nền sáng */
+            --dark-bg: #343a40; /* Nền tối */
+            --header-bg: linear-gradient(to right, #4c86d1, #5ce4c9); /* Header gradient */
+            --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --border-radius: 10px;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-header {
+            background: var(--header-bg);
+            color: white;
+            padding: 15px 0;
+            box-shadow: var(--card-shadow);
+            flex-shrink: 0; /* Ngăn header bị co */
+        }
+
+        .main-header .title {
+            font-weight: 600;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .main-header .title .fa-parking {
+            font-size: 1.8rem;
+            margin-right: 10px;
+            color: #f10000; /* Màu vàng nổi bật */
+        }
+
+        /* Đồng hồ LED mới */
+        .live-clock-container {
+            background-color: #1a1a1a; /* Nền đen sâu */
+            padding: 5px 15px;
+            border-radius: var(--border-radius);
+            box-shadow: inset 0 0 8px rgba(0, 255, 0, 0.5), 0 0 10px rgba(0, 255, 0, 0.3);
+            display: inline-block;
+            margin-top: 10px;
+        }
+        #currentClock {
+            font-family: 'Roboto Mono', monospace; /* Giữ font LED */
+            font-size: 1.4rem;
+            color: #00ff00; /* Màu xanh lá LED */
+            text-shadow: 0 0 5px #00ff00;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap');
+
+        .status-badge {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            padding: 5px 12px;
+            border-radius: 50px; /* Bo tròn hoàn toàn */
+        }
+
+        .main-content-area {
+            flex-grow: 1; /* Cho phép giãn nở để lấp đầy không gian còn lại */
+            padding: 20px;
+            overflow-y: auto; /* Cho phép cuộn nếu nội dung quá dài */
+        }
+
+        .gate-card {
+            background-color: #ffffff;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+            display: flex;
+            flex-direction: column; /* Sắp xếp nội dung theo cột */
+            min-height: 100%; /* Cần thiết cho d-flex align-items-stretch */
+            transition: all 0.2s ease-in-out;
+        }
+        .gate-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .gate-card-in { border-left: 5px solid var(--success-color); }
+        .gate-card-out { border-left: 5px solid var(--danger-color); }
+
+        .gate-card h4 {
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .gate-card p.text-muted {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        .gate-card hr {
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-color: #eee;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .action-buttons .btn {
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        .action-buttons input[type="file"] {
+            display: none;
+        }
+        .action-buttons .btn-outline-success,
+        .action-buttons .btn-outline-danger {
+            margin-right: 15px;
+        }
+        .action-buttons .spinner-border {
+            margin-left: 15px;
+        }
+
+        .result-section {
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+            flex-grow: 1; /* Cho phép phần kết quả giãn nở */
+            display: flex;
+            flex-direction: column;
+        }
+        .result-section h5 {
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        .result-section p {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+        .result-section .fa-icon {
+            margin-right: 10px;
+            color: var(--info-color);
+            min-width: 20px; /* Đảm bảo icon có chiều rộng cố định */
+            text-align: center;
+        }
+        .result-section .text-danger .fa-icon { color: var(--danger-color); }
+        .result-section .text-success .fa-icon { color: var(--success-color); }
+
+
+        .time-detail-box {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius);
+            padding: 12px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .total-fee {
+            margin-top: auto; /* Đẩy tổng phí xuống cuối phần kết quả */
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .total-fee h4 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--danger-color);
+            display: flex;
+            align-items: center;
+        }
+        .total-fee h4 .fa-wallet {
+            font-size: 1.4rem;
+            margin-right: 10px;
+            color: #555;
+        }
+
+        .image-preview-box {
+            border: 1px dashed #ced4da;
+            border-radius: var(--border-radius);
+            background-color: #f5f5f5;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            overflow: hidden;
+            flex-shrink: 0; /* Ngăn ảnh bị co lại */
+        }
+        .image-preview-box img {
+            max-width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+        }
+        .image-preview-box .placeholder-text {
+            color: #aaa;
+            font-style: italic;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .footer {
+            background-color: var(--dark-bg);
+            color: #adb5bd;
+            padding: 15px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .footer p {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header text-center">
+    <div class="container-fluid">
+        <div class="title">
+            <i class="fas fa-parking"></i>
+            HỆ THỐNG QUẢN LÝ BÃI ĐỖ XE
+        </div>
+
+        <div class="d-flex flex-column align-items-center">
+            <div class="live-clock-container">
+                <span id="currentClock">Đang tải giờ...</span>
+            </div>
+
+            <div class="status-badge-container d-inline-block">
+                <p class="badge bg-success mb-0 mt-2">Hệ thống đang hoạt động</p>
+            </div>
+        </div>
+        <div class="text-center pb-2">
+        <a href="/logs" class="btn btn-info btn-sm">
+            <i class="fas fa-clipboard-list me-2"></i> XEM LỊCH SỬ GIAO DỊCH
+        </a>
+    </div>
+</header>
+    </header>
+
+    <div class="main-content-area">
+        <div class="container-fluid">
+            <div class="row d-flex align-items-stretch justify-content-center g-4">
+
+                <div class="col-lg-5 col-md-6 d-flex">
+                    <div class="gate-card gate-card-in">
+                        <h4 class="text-success"><i class="fas fa-arrow-alt-circle-right me-2"></i>CỔNG VÀO (CHECK-IN)</h4>
+                        <p class="text-muted">Nhận diện biển số và ghi giờ vào.</p>
+                        <hr>
+
+                        <div class="action-buttons">
+                            <label for="fileInputIn" class="btn btn-outline-success">
+                                <i class="fas fa-upload me-2"></i>Chọn ảnh xe VÀO
+                            </label>
+                            <input type="file" id="fileInputIn" accept="image/*">
+                            <button class="btn btn-success" onclick="handleCheckIn()">
+                                <i class="fas fa-play me-2"></i>CHẠY NHẬN DIỆN
+                            </button>
+                            <div id="loadingIn" class="spinner-border spinner-border-sm text-success d-none ms-auto" role="status"></div>
+                        </div>
+
+                        <div class="result-section">
+                            <h5 class="mb-3">KẾT QUẢ:</h5>
+                            <p id="in_status_msg" class="fw-bold text-dark"><i class="fas fa-info-circle fa-icon"></i>Chưa có dữ liệu.</p>
+                            <p><i class="fas fa-car-side fa-icon"></i>Biển số: <span id="in_plate_result" class="fw-bold text-primary">---</span></p>
+                            <p><i class="far fa-clock fa-icon"></i>Giờ vào: <span id="in_time_result" class="fw-bold text-primary">---</span></p>
+                            <p class="text-danger"><i class="fas fa-database fa-icon"></i>Trạng thái DB: <span id="in_db_status">---</span></p>
+
+                            <div class="image-preview-box mt-4">
+                                <img id="in_processed_image" src="" alt="Ảnh đã xử lý" class="img-fluid">
+                                <span class="placeholder-text">Ảnh đã xử lý sẽ hiện ở đây</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 col-md-6 d-flex">
+                    <div class="gate-card gate-card-out">
+                        <h4 class="text-danger"><i class="fas fa-arrow-alt-circle-left me-2"></i>CỔNG RA (CHECK-OUT)</h4>
+                        <p class="text-muted">Nhận diện biển số, tính phí và ghi giờ ra.</p>
+                        <hr>
+
+                        <div class="action-buttons">
+                            <label for="fileInputOut" class="btn btn-outline-danger">
+                                <i class="fas fa-upload me-2"></i>Chọn ảnh xe RA
+                            </label>
+                            <input type="file" id="fileInputOut" accept="image/*">
+                            <button class="btn btn-danger" onclick="handleCheckOut()">
+                                <i class="fas fa-play me-2"></i>CHẠY NHẬN DIỆN
+                            </button>
+                            <div id="loadingOut" class="spinner-border spinner-border-sm text-danger d-none ms-auto" role="status"></div>
+                        </div>
+
+                        <div class="result-section">
+                            <h5 class="mb-3">KẾT QUẢ:</h5>
+                            <p id="out_status_msg" class="fw-bold text-dark"><i class="fas fa-info-circle fa-icon"></i>Chưa có dữ liệu.</p>
+                            <p><i class="fas fa-car-side fa-icon"></i>Biển số: <span id="out_plate_result" class="fw-bold text-primary">---</span></p>
+                            <p class="mb-2"><i class="fas fa-history fa-icon"></i>Chi tiết thời gian:</p>
+                            <div id="out_time_result" class="time-detail-box">
+                                <i class="far fa-clock me-2"></i>Vào: ---<br><i class="far fa-clock me-2"></i>Ra: ---
+                            </div>
+                            <div class="total-fee">
+                                <h4><i class="fas fa-wallet me-2"></i>TỔNG PHÍ: <span id="out_fee_result" class="text-danger fw-bold">0 VNĐ</span></h4>
+                            </div>
+
+                            <div class="image-preview-box mt-4">
+                                <img id="out_processed_image" src="" alt="Ảnh đã xử lý" class="img-fluid">
+                                <span class="placeholder-text">Ảnh đã xử lý sẽ hiện ở đây</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container-fluid">
+            <p>&copy; 2025 Công Ty Cổ Phần LMT</p>
+            <p class="mb-0">Powered by Flask, MongoDB, YOLOv8 & PaddleOCR.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/system.js') }}" defer></script>
+</body>
+</html>
